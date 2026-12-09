@@ -16,8 +16,8 @@ Problem   | Difficulty    | Rating
  7.2      | ****          | ****
  8.1      | *             | *
  8.2      | ***           | ****
- 9.1      |               |
- 9.2      |               |
+ 9.1      | **            | **
+ 9.2      | *****         | ****
 10.1      |               |
 10.2      |               |
 11.1      |               |
@@ -29,13 +29,13 @@ Best problems:
 1. Day 6: Obscured Airfield
 2. Day 7: Lava Flows
 3. Day 8: Word Pass
-4. Day 4: Perilous Pier
-5. Day 5: Rhythmic Factory
+4. Day 9: Peaceful Parlor
+5. Day 4: Perilous Pier
 
 
 Most difficult problems:
-1. Day 7: Lava Flows
-2. Day 6: Obscured Airfield
-3. Day 4: Perilous Pier
-4. Day 8: Word Pass
-5. Day 5: Rhythmic Factory
+1. Day 9: Peaceful Parlor
+2. Day 7: Lava Flows
+3. Day 6: Obscured Airfield
+4. Day 4: Perilous Pier
+5. Day 8: Word Pass
