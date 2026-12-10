@@ -151,8 +151,6 @@ def options(row: int, col: int, grid) -> list:
     return options
 
 
-OptionsGrid = list[list[set[str]]]
-
 next_dirs = {
     "|": [(-1, 0), (1, 0)],
     "-": [(0, -1), (0, 1)],
@@ -162,7 +160,9 @@ next_dirs = {
     "L": [(0, 1), (-1, 0)],
 }
 
-MAX_CREDITS = 2
+# How deep we want to search?
+# This will be incremented in case needed
+MAX_CREDITS = 1
 
 
 def print_grid(grid):
@@ -182,15 +182,13 @@ def recursive_fill(
     credits: int,
     remaining: int,
 ) -> bool:
-    # print_grid(grid)
-
     row, col = cur
     if cur == start and prev is not None:
         if remaining == 0:
             print("Part 2:", cost(grid))
             raise RuntimeError("Done")
 
-        # Too short loop
+        # Too short loop, not the correct solution
         return False
 
     if row < 0 or row >= len(grid) or col < 0 or col >= len(grid[row]):
@@ -198,6 +196,7 @@ def recursive_fill(
 
     c = grid[row][col]
     if c == "#":
+        # Shouldn't happen, defensive check
         return False
 
     if c == "." and credits < 0:
@@ -205,11 +204,11 @@ def recursive_fill(
         return True
 
     if c != ".":
+        # Traverse to the next node as there is nothing to change here
         for dir in next_dirs[c]:
             _next = (row + dir[0], col + dir[1])
             if _next == prev:
                 continue
-
             return recursive_fill(
                 cur,
                 _next,
@@ -220,6 +219,7 @@ def recursive_fill(
                 remaining - 1,
             )
 
+    # Explore which options are still possible
     possible = set()
     orig_plausible = plausibles[cur]
     plausible = orig_plausible.intersection(set(options(row, col, grid)))
@@ -241,11 +241,15 @@ def recursive_fill(
             )
             if ret:
                 if credits < MAX_CREDITS:
+                    # We are not at the starting level so we can short-circuit.
+                    # Here we cannot make conclusive decisions as they depend on previous
+                    # uncertain choices.
                     grid[row][col] = "."
                     return True
                 possible.add(option)
             break
 
+        # Revert back to original state, we cannot commit yet
         grid[row][col] = "."
 
     if len(possible) == 0:
@@ -254,17 +258,17 @@ def recursive_fill(
             print_grid(grid)
             raise RuntimeError("Something is wrong...")
 
+        # Not a possible solution
         return False
 
     if credits == MAX_CREDITS:
-        # if len(possible) < len(orig_plausible):
-        #     print("Progress!")
-
+        # Now we can update the pleasibles for the current node
         plausibles[cur] = possible
+
         if len(possible) == 1:
+            # Only one candidate remains, so this must be the correct choice
             grid[row][col] = next(iter(possible))
             del plausibles[cur]
-            # print("Filled", row, col, len(plausibles))
 
     return len(possible) > 0
 
@@ -277,11 +281,13 @@ def solution2(filename: str):
     with open(filename, "r") as f:
         grid = [list(line.strip()) for line in f]
 
+    # Compute the desired cycle length
     obst = sum(sum(c == "#" for c in line) for line in grid)
     length = len(grid) * len(grid[0]) - obst
 
     fill(grid)
 
+    # Compute which options are plausible for each unfilled trace
     plausibles = {}
     for row, line in enumerate(grid):
         for col in range(len(line)):
@@ -307,6 +313,7 @@ def solution2(filename: str):
                     )
 
             if len(plausibles) == snap:
+                # If no progress was made, search deeper
                 MAX_CREDITS += 1
                 print(MAX_CREDITS)
     except:
